@@ -1,11 +1,12 @@
 plugins { id 'fabric-loom' version '1.11.8' }
-version = '1.0.0+1.21.4'
+version = '2.0.0+1.21.4'
 base { archivesName = 'offlineskins-fix' }
 loom { mixin { useLegacyMixinAp = true; defaultRefmapName = 'offlineskinsfix.refmap.json' } }
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.4'
     mappings loom.officialMojangMappings()
-    modImplementation 'net.fabricmc:fabric-loader:0.17.0'
+    modImplementation "net.fabricmc:fabric-loader:${findProperty('loader') ?: '0.17.0'}"
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.119.3+1.21.4'
     modImplementation files('lib/offlineskins-1.21.4-v1-fabric.jar')
 }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
@@ -19,6 +20,19 @@ fabricApi {
         enableGameTests = false
         enableClientGameTests = true
         eula = false
+    }
+}
+
+// TEST-ONLY: two games in the same world: ./gradlew runHostGameTest and, at the same time, ./gradlew runGuestGameTest
+loom.runs {
+    for (role in ['host', 'guest']) {
+        create(role + 'GameTest') {
+            inherit clientGameTest
+            property 'skins.role', role
+            property 'fabric.client.gametest.disableNetworkSynchronizer', 'true'
+            runDir "build/run/$role"
+            programArgs '--username', role == 'host' ? 'Ospitante' : 'Ospite2'
+        }
     }
 }
 

@@ -19,6 +19,10 @@ public class SkinTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		if (System.getProperty("skins.role") != null) {
+			TwoPlayersTest.run(ctx, System.getProperty("skins.role").equals("host"));
+			return;
+		}
 		for (int i = 0; i < NAMES.length; i++) { // two one-colour skins, red and blue
 			Path file = Path.of("cachedImages/skins/" + NAMES[i] + ".png");
 			try (NativeImage image = new NativeImage(64, 64, true)) {
@@ -29,10 +33,23 @@ public class SkinTest implements FabricClientGameTest {
 				throw new java.io.UncheckedIOException(e);
 			}
 		}
-		try (var sp = ctx.worldBuilder().create()) {
-			ctx.waitTicks(20);
-			run(ctx);
+		try {
+			WardrobeTest.rules();
+			WardrobeTest.screens(ctx, "title");
+			WardrobeTest.editor(ctx);
+			ctx.takeScreenshot("title_after");
+			WardrobeTest.online(ctx);
+			WardrobeTest.close(ctx);
+			WardrobeTest.network(ctx);
+			try (var sp = ctx.worldBuilder().create()) {
+				ctx.waitTicks(20);
+				run(ctx);
+				WardrobeTest.inWorld(ctx, sp);
+			}
+		} catch (Exception e) {
+			throw new RuntimeException(e);
 		}
+		System.out.println("[MCPORT-TEST] ALL PASSED");
 	}
 
 	static void run(ClientGameTestContext ctx) {
@@ -58,7 +75,7 @@ public class SkinTest implements FabricClientGameTest {
 			ok &= ctx.computeOnClient(mc -> describe(mc, NAMES[0]).endsWith(" OK") && describe(mc, NAMES[1]).endsWith(" OK"));
 		}
 		ctx.takeScreenshot("skins");
-		System.out.println("[MCPORT-TEST] " + (ok ? "ALL PASSED" : "FAIL a player without the skin of their file"));
+		System.out.println("[MCPORT-TEST] " + (ok ? "PASS both players have the skin of their file" : "FAIL a player without the skin of their file"));
 		if (!ok) throw new AssertionError("wrong skins");
 	}
 
