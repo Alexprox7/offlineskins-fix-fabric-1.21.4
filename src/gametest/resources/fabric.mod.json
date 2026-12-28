@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1, "id": "offlineskinsfix_test", "version": "1.0.0", "name": "OfflineSkins Fix - client gametest (TEST-ONLY)", "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["io.github.alexprox7.offlineskinsfix.test.SkinTest"] },
+  "mixins": ["offlineskinsfix_test.mixins.json"],
+  "depends": { "offlineskinsfix": "*", "fabric-api": "*" }
+}

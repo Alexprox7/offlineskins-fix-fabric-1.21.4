@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "offlineskinsfix",
+  "version": "1.0.0+1.21.4",
+  "name": "OfflineSkins Fix",
+  "description": "Every player gets the skin in cachedImages/skins/<name>.png, also when a cape mod answers before OfflineSkins.",
+  "authors": ["Alexprox7"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["offlineskinsfix.mixins.json"],
+  "depends": { "minecraft": "1.21.4", "fabricloader": ">=0.16" }
+}

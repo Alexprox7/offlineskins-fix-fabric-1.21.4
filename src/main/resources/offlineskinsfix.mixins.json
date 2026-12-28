@@ -1,0 +1,1 @@
+{ "required": true, "package": "io.github.alexprox7.offlineskinsfix.mixin", "compatibilityLevel": "JAVA_21", "client": ["PlayerInfoMixin"], "injectors": { "defaultRequire": 1 } }

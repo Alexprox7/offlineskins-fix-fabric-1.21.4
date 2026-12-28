@@ -1,0 +1,44 @@
+plugins { id 'fabric-loom' version '1.11.8' }
+version = '1.0.0+1.21.4'
+base { archivesName = 'offlineskins-fix' }
+loom { mixin { useLegacyMixinAp = true; defaultRefmapName = 'offlineskinsfix.refmap.json' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.4'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.17.0'
+    modImplementation files('lib/offlineskins-1.21.4-v1-fabric.jar')
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+
+// TEST-ONLY: automatic client tests (source set "gametest", never in the mod jar): ./gradlew runClientGameTest
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "offlineskinsfix_test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+    }
+}
+
+dependencies { modGametestImplementation 'net.fabricmc.fabric-api:fabric-api:0.119.3+1.21.4' } // only for the automatic tests
+
+// TEST-ONLY: game tests remapped to intermediary for the modpack copy (prepare-prod.sh -t build/libs/*-gametest.jar)
+def gametestDevJar = tasks.register('gametestDevJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'gametest-dev'
+}
+tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn gametestDevJar
+    inputFile = gametestDevJar.flatMap { it.archiveFile }
+    archiveClassifier = 'gametest'
+    addNestedDependencies = false
+    classpath.from(sourceSets.main.output)
+}
+
+// Production client with the modpack copy in run-prod/ (filled by mc-porting-toolkit/testkit/prepare-prod.sh)
+tasks.register("runProductionModpackClient", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    runDir = file("run-prod")
+    outputs.upToDateWhen { false } // always launch
+}
