@@ -8,6 +8,7 @@ import io.github.alexprox7.offlineskinsfix.SkinModel;
 import io.github.alexprox7.offlineskinsfix.SkinNet;
 import io.github.alexprox7.offlineskinsfix.ui.LibraryScreen;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.HashSet;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -130,6 +131,27 @@ final class WardrobeTest {
 		for (int i = 0; i < 4096; i++) if (worn.px[i] != steve.px[i]) changed++;
 		check(changed > 7 && changed < 60, "drawn on the model with the mouse: " + changed + " pixels");
 		check(Skin.read(SkinFiles.preset(me, "Prova disegno")).equals(worn), "saved as a preset and worn");
+	}
+
+	/** Files dropped on the window: the new skin, the old 64x32 shape, and what must be refused. */
+	static void dropped(ClientGameTestContext ctx) throws Exception {
+		Path dir = Files.createTempDirectory("skins");
+		Files.write(dir.resolve("Rossa bella.PNG"), plain(0xFFFF0000).toPng());
+		for (int[] size : new int[][] {{64, 32}, {128, 128}}) {
+			var image = new java.awt.image.BufferedImage(size[0], size[1], java.awt.image.BufferedImage.TYPE_INT_ARGB);
+			for (int x = 0; x < size[0]; x++) for (int y = 0; y < size[1]; y++) image.setRGB(x, y, 0xFF00FF00);
+			javax.imageio.ImageIO.write(image, "png", dir.resolve("Verde " + size[1] + ".png").toFile());
+		}
+		Files.writeString(dir.resolve("testo.png"), "not a picture");
+		String me = ctx.computeOnClient(mc -> mc.getUser().getName());
+		ctx.runOnClient(mc -> mc.screen.onFilesDrop(java.util.List.of(dir.resolve("Rossa bella.PNG"), dir.resolve("Verde 32.png"))));
+		check(Skin.read(SkinFiles.preset(me, "Rossa bella")).get(10, 10) == 0xFFFF0000, "dropped PNG is among the skins");
+		check(Skin.read(SkinFiles.preset(me, "Verde 32")).get(36, 52) == 0xFF00FF00, "dropped 64x32 PNG converted, left arm included");
+		int before = SkinFiles.presets(me).size();
+		for (String bad : new String[] {"Verde 128.png", "testo.png"}) ctx.runOnClient(mc -> mc.screen.onFilesDrop(java.util.List.of(dir.resolve(bad))));
+		check(SkinFiles.presets(me).size() == before, "HD picture and text refused, the game goes on");
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("dropped");
 	}
 
 	static void online(ClientGameTestContext ctx) {

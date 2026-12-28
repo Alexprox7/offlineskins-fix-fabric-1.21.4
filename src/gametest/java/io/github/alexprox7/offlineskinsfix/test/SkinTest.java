@@ -38,6 +38,7 @@ public class SkinTest implements FabricClientGameTest {
 			WardrobeTest.screens(ctx, "title");
 			WardrobeTest.editor(ctx);
 			ctx.takeScreenshot("title_after");
+			WardrobeTest.dropped(ctx);
 			WardrobeTest.online(ctx);
 			WardrobeTest.close(ctx);
 			WardrobeTest.network(ctx);
